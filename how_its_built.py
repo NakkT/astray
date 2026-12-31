@@ -1,0 +1,48 @@
+"""How Astray is built, explained in plain words.
+
+    python how_its_built.py
+
+Each step names the files it talks about. The script stops if one has gone
+missing, so the explanation can't quietly fall out of date.
+"""
+
+import sys
+import textwrap
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+
+IDEA = """
+A product page for Astray, a planned GPS tracker that hides under a bike's
+bottle holder. It isn't built or on sale yet.
+"""
+
+# (what this step is, the files that do it, how it works)
+STEPS = [
+    ('The page',
+     ['index.html', 'css/style.css'],
+     'Plain HTML and CSS: the opening with the bike, the film, how it works, fitting it, and questions.'),
+    ('Picking colors',
+     ['js/site.js', 'js/jquery-3.7.1.min.js', 'img'],
+     'The price and colors are listed at the top of site.js. Choosing one loads the new picture before swapping it in, so the bike never blinks, and the browser remembers the choice.'),
+    ('The film',
+     ['video'],
+     'Phones get the square film and wider screens the wide one. It plays only while on screen, and waits for a click if the visitor prefers less motion or saves data.'),
+]
+
+
+def main():
+    print("How Astray is built")
+    print()
+    print(textwrap.fill(" ".join(IDEA.split()), 78))
+    for number, (title, files, explanation) in enumerate(STEPS, 1):
+        missing = [f for f in files if not (HERE / f).exists()]
+        if missing:
+            sys.exit(f"This explanation is out of date. Missing: {', '.join(missing)}")
+        print(f"\n{number}. {title}")
+        print(f"   Files: {', '.join(files)}")
+        print(textwrap.fill(explanation, 78, initial_indent="   ", subsequent_indent="   "))
+
+
+if __name__ == "__main__":
+    main()
