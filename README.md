@@ -2,9 +2,13 @@
 
 A product page for Astray, a planned GPS tracker that hides under a bike's bottle holder.
 It opens on a bike at night and tells the story of a theft hour by hour, then shows every part
-inside. Visitors pick a bike color and an Astray color and see both on the bike. Plain HTML and CSS
-with jQuery (copied into `js/`). The price and the colors are at the top of `js/site.js`.
+inside. Visitors pick a bike color and an Astray color and see both on the bike. Plain HTML and CSS,
+with the page's behavior written in Python. The price and the colors are at the top of `js/astray.py`.
 Astray isn't built or on sale yet, and the page says so.
+
+The Python runs in the browser with [MicroPython](https://micropython.org) (copied into `js/vendor/`).
+`js/boot.js` is the one piece of JavaScript: it starts Python. To try the page on your own computer,
+serve the folder (`python -m http.server`), since browsers don't run it from a double-clicked file.
 
 ## How it's built
 
