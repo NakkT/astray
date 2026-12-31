@@ -14,16 +14,16 @@ HERE = Path(__file__).resolve().parent
 
 IDEA = """
 A product page for Astray, a planned GPS tracker that hides under a bike's
-bottle holder. It isn't built or on sale yet.
+bottle holder, or looks like part of the frame if there's no bottle. It isn't built or on sale yet.
 """
 
 # (what this step is, the files that do it, how it works)
 STEPS = [
     ('The page',
      ['index.html', 'css/style.css'],
-     'Plain HTML and CSS: the bike at night, the story of a theft, a close-up, the parts inside, the film, picking colors, sizes, fitting it, how far along it is, and questions.'),
+     'Plain HTML and CSS: the bike at night, the story of a theft, a close-up, the parts inside, the film, picking colors, sizes, the version for bikes with no bottle, fitting it, how far along it is, and questions.'),
     ('The pictures',
-     ['img/night.webp', 'img/macro.webp', 'img/parts.webp', 'img/fan.webp', 'img/step1.webp', 'img/strap.webp'],
+     ['img/night.webp', 'img/macro.webp', 'img/parts.webp', 'img/fan.webp', 'img/step1.webp', 'img/strap.webp', 'img/bare.webp', 'img/bare-close.webp'],
      'Made in Blender, a free 3D program, from the real design of the case. The phone screens and the size drawing are drawn in index.html itself.'),
     ('Python in the browser',
      ['js/boot.js', 'js/vendor/micropython/micropython.wasm'],
@@ -37,9 +37,12 @@ STEPS = [
     ('Picking colors',
      ['js/astray.py', 'img'],
      'The price and colors are listed at the top of astray.py. Choosing one loads the new picture before swapping it in, so the bike never blinks, and the browser remembers the choice.'),
+    ('No bottle? Find Astray.',
+     ['index.html', 'js/astray.py', 'img/bare.webp'],
+     'A picture of a bike with the no-bottle version on it. The button shows or hides a ring drawn on top of the picture, right where Astray is.'),
     ('Will it fit?',
      ['js/astray.py'],
-     'Astray is 21.7 cm long, so the checker says no under 22 cm of clear tube, and picks bolts or straps from the tick box.'),
+     'Under a bottle holder Astray needs 22 cm of clear tube, and the no-bottle version about 34.5 cm. The checker compares that with your number, then picks bolts, straps or the no-bottle version from what you choose.'),
     ('The film',
      ['video'],
      'Phones get the square film and wider screens the wide one. It plays only while on screen, and waits for a click if the visitor prefers less motion or saves data.'),

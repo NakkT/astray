@@ -199,22 +199,41 @@ if hours:
     nearest()
 
 
-# --- Will it fit? Astray is 21.7 cm long.
+# --- The bike with no bottle: a button shows where Astray is hiding.
+def reveal(event):
+    button = event.currentTarget
+    shown = button.getAttribute("aria-pressed") != "true"
+    button.setAttribute("aria-pressed", "true" if shown else "false")
+    button.textContent = "Hide it again" if shown else "Show me where"
+    find("#ring").classList.toggle("on", shown)
+    set_text("#where", "It's on the lower diagonal tube, just above the pedals." if shown else "")
+
+
+on(find("#reveal"), "click", reveal)
+
+
+# --- Will it fit? Astray is 21.7 cm long. The no-bottle version is 34 cm and needs about 34.5.
 def fits(event=None):
     cm = int(find("#tube").value)
-    bolts = find("#hasBolts").checked
+    carry = find("#carry input:checked").value
+    need = 35 if carry == "none" else 22
     set_text("#tubeOut", "%d cm (%.1f in)" % (cm, cm / 2.54))
-    short, tight = cm < 22, cm < 24
+    short, tight = cm < need, cm < need + 2
     answer = find("#fitAnswer")
     answer.classList.toggle("no", short)
-    if short:
+    if short and carry == "none":
+        answer.textContent = "Too short. The no-bottle version needs about 34.5 cm of clear tube." + (
+            " One under a bottle holder needs only 22 cm." if cm >= 22 else "")
+    elif short:
         answer.textContent = "Too short. Astray needs about 22 cm of clear tube."
     else:
         answer.textContent = ("Just enough room. " if tight else "It should fit. ") + (
-            "Bolt it on under the bottle holder." if bolts else "Use the strap plate.")
+            {"bolts": "Bolt it on under the bottle holder.",
+             "straps": "Use the strap plate.",
+             "none": "Use the no-bottle version. It hides best on tubes at least 41 mm thick."}[carry])
 
 
-for element in (find("#tube"), find("#hasBolts")):
+for element in (find("#tube"), find("#carry")):
     on(element, "input", fits)
     on(element, "change", fits)
 on(find("#checker"), "submit", lambda event: event.preventDefault())
