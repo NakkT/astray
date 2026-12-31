@@ -5,7 +5,8 @@ import asyncio
 import json
 
 import js
-from jsffi import create_proxy, to_js
+import phone
+from page import calm, create_proxy, find, find_all, js_object, make, on, set_text
 
 PRICE = 159
 # The sign-up box's Web3Forms access key. It's meant to be public: all it can do is send mail to its owner.
@@ -24,41 +25,6 @@ COLORS = [  # (id, name, swatch)
     ("orange", "Orange", "#e8692a"),
 ]
 NAMES = {color_id: name for color_id, name, _ in COLORS}
-
-
-def find(selector):
-    return js.document.querySelector(selector)
-
-
-def find_all(selector):
-    found = js.document.querySelectorAll(selector)
-    return [found.item(i) for i in range(found.length)]
-
-
-def make(tag, **attributes):
-    element = js.document.createElement(tag)
-    for name, value in attributes.items():
-        element.setAttribute(name.replace("_", "-"), value)
-    return element
-
-
-def on(element, event, handler, **options):
-    if options:
-        element.addEventListener(event, create_proxy(handler), js_object(**options))
-    else:
-        element.addEventListener(event, create_proxy(handler))
-
-
-def js_object(**values):
-    result = js.Object.new()
-    for name, value in values.items():
-        setattr(result, name, value)
-    return result
-
-
-def set_text(selector, text):
-    for element in find_all(selector):
-        element.textContent = text
 
 
 for element in find_all(".price"):
@@ -127,8 +93,8 @@ def show():
     same = bike == astray
     find("#bike-" + bike).checked = True
     find("#astray-" + astray).checked = True
-    set_text("#bike legend b", NAMES[bike])
-    set_text("#astray legend b", NAMES[astray])
+    set_text("#bike legend b, #demoBike", NAMES[bike])
+    set_text("#astray legend b, #demoAstray", NAMES[astray])
     swap(find("#bikePic"), "img/bike-%s.webp" % bike)
     swap(find("#astrayPic"), "img/on-%s.webp" % astray)
     if same:
@@ -168,23 +134,27 @@ open_part("gps")
 
 
 # --- The story: the phone shows the screen that belongs to the open step.
+step = shown = None
+
+
 def open_step(name):
-    for element in find_all(".scr"):
-        element.classList.toggle("on", element.dataset.s == name)
-    for element in find_all("[data-step]"):
-        element.classList.toggle("on", element.dataset.step == name)
-    for element in find_all("button[data-step]"):
-        element.setAttribute("aria-pressed", "true" if element.dataset.step == name else "false")
+    global step, shown
+    if name != step:
+        step = name
+        for element in find_all("[data-step]"):
+            element.classList.toggle("on", element.dataset.step == name)
+    # In the same hour, or while someone is tapping, the phone stays as the visitor left it.
+    if name != shown and not phone.in_use():
+        shown = name
+        phone.scene(name)
 
-
-for element in find_all("button[data-step]"):
-    on(element, "click", lambda event: open_step(event.currentTarget.dataset.step))
-open_step(find("[data-step]").dataset.step)
 
 hours = find_all("li[data-step]")
 
 
 def nearest(event=None):
+    if phone.dialog.open:
+        return
     line = js.window.innerHeight * (0.5 if js.window.innerWidth > 820 else 0.72)
     best = hours[0]
     for hour in hours:
@@ -245,8 +215,7 @@ video = find("#filmVideo")
 film_button = find("#filmButton")
 film = "video/astray-" + ("square" if js.window.matchMedia("(max-width: 640px)").matches else "wide")
 connection = getattr(js.navigator, "connection", None)
-calm = js.window.matchMedia("(prefers-reduced-motion: reduce)").matches or bool(connection and connection.saveData)
-wanted = not calm
+wanted = not (calm or (connection and connection.saveData))
 video.poster = film + ".webp"
 ignore = create_proxy(lambda error: None)
 
